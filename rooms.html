@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>دردشات جمكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary-color: #eac76e;
+    --secondary-color: #f4e3b2;
+    --accent-color: #d8b35e;
+    --text-color: #7a5400;
+    --light-text: #b07a00;
+    --card-bg: #fff9e3;
+    --dark-accent: #b88b30;
+    --success-color: #4CAF50;
+    --info-color: #2196F3;
+    --warning-color: #ff9800;
+  }
+  
+  body {
+    background: var(--secondary-color);
+    font-family: "Tajawal", sans-serif;
+    margin: 0;
+    padding: 0;
+    background-image: url('https://i.pinimg.com/originals/8b/6b/6d/8b6b6d5c4c9c8c8c8c8c8c8c8c8c8c8c8.gif');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    transition: background-image 0.5s ease;
+    min-height: 100vh;
+  }
+  
+  .header {
+    padding: 15px;
+    background: linear-gradient(135deg, var(--primary-color), var(--dark-accent));
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 10;
+    border-bottom: 3px solid var(--dark-accent);
+  }
+  
+  .user-info-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 15px;
+    background: var(--card-bg);
+    border-bottom: 2px solid var(--accent-color);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  
+  .user-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-color);
+    margin-left: 10px;
+    object-fit: cover;
+  }
+  
+  .user-details {
+    flex: 1;
+  }
+  
+  .user-name {
+    font-weight: bold;
+    color: var(--text-color);
+    font-size: 16px;
+  }
+  
+  .user-level {
+    font-size: 14px;
+    color: var(--light-text);
+  }
+  
+  .banner-container {
+    width: 100%;
+    overflow: hidden;
+    margin: 10px 0;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+  }
+  
+  .banner-img {
+    width: 95%;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 3px solid var(--accent-color);
+    transition: transform 0.3s ease;
+  }
+  
+  .banner-img:hover {
+    transform: scale(1.01);
+  }
+  
+  .icons-container {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px 15px;
+    gap: 10px;
+  }
+  
+  .icon-box {
+    width: 48%;
+    background: var(--card-bg);
+    border: 2px solid var(--accent-color);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    color: var(--text-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .icon-box:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    background: white;
+  }
+  
+  .icon-box i {
+    font-size: 24px;
+    margin-bottom: 5px;
+  }
+  
+  .room-list {
+    padding: 10px;
+    margin-bottom: 70px;
+  }
+  
+  .room {
+    background: transparent;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(5px);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  
+  .room:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+  
+  .room::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--primary-color), var(--dark-accent));
+  }
+  
+  .room-frame-container {
+    width: 70px;
+    height: 70px;
+    border-radius: 10px;
+    margin-left: 15px;
+    border: 2px solid var(--accent-color);
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+    z-index: 2;
+  }
+  
+  .room-frame {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  
+  .gif-indicator {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 8px;
+    font-size: 10px;
+    z-index: 3;
+  }
+  
+  .room-info {
+    flex: 1;
+    z-index: 2;
+    position: relative;
+  }
+  
+  .room-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    margin-bottom: 5px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+  }
+  
+  .room-users {
+    font-size: 14px;
+    color: white;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+  }
+  
+  .room-tags {
+    display: flex;
+    margin-top: 5px;
+    flex-wrap: wrap;
+  }
+  
+  .tag {
+    background: var(--primary-color);
+    color: var(--text-color);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-left: 5px;
+    margin-bottom: 3px;
+    z-index: 2;
+    position: relative;
+  }
+  
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: var(--primary-color);
+    display: flex;
+    justify-content: space-around;
+    padding: 12px 0;
+    border-top: 2px solid var(--dark-accent);
+    z-index: 100;
+  }
+  
+  .nav-item {
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: bold;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 12px;
+    transition: all 0.3s ease;
+  }
+  
+  .nav-item.active {
+    color: #3c2b00;
+    transform: translateY(-3px);
+  }
+  
+  .nav-icon {
+    font-size: 20px;
+    margin-bottom: 3px;
+  }
+  
+  .loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--light-text);
+  }
+  
+  .no-rooms {
+    text-align: center;
+    padding: 30px;
+    color: var(--light-text);
+    background: var(--card-bg);
+    border-radius: 12px;
+    margin: 20px;
+    border: 2px dashed var(--accent-color);
+  }
+  
+  .user-info-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--card-bg);
+    border: 3px solid var(--accent-color);
+    border-radius: 15px;
+    padding: 20px;
+    width: 80%;
+    max-width: 300px;
+    z-index: 1000;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    text-align: center;
+  }
+  
+  .user-info-popup h3 {
+    margin-top: 0;
+    color: var(--text-color);
+  }
+  
+  .user-info-popup img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--accent-color);
+    margin-bottom: 10px;
+  }
+  
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
+  }
+  
+  .close-popup {
+    background: var(--primary-color);
+    border: none;
+    padding: 8px 15px;
+    border-radius: 8px;
+    color: var(--text-color);
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+  }
+  
+  .close-popup:hover {
+    background: var(--dark-accent);
+    color: white;
+  }
+  
+  .room-type-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--info-color);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 3;
+  }
+  
+  .premium-badge {
+    background: var(--warning-color);
+  }
+  
+  .vip-badge {
+    background: linear-gradient(135deg, #ffd700, #ff9800);
+  }
+  
+  .room-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+<div class="header">دردشات جمكم</div>
+
+<!-- معلومات المستخدم -->
+<div class="user-info-header" id="userInfoHeader">
+  <img class="user-avatar" id="userAvatar" src="" alt="صورة المستخدم">
+  <div class="user-details">
+    <div class="user-name" id="userName">جاري التحميل...</div>
+    <div class="user-level" id="userLevel">المستوى: 1</div>
+  </div>
+</div>
+
+<!-- بانر (يتم جلبه من قاعدة البيانات) -->
+<div class="banner-container">
+  <img id="bannerImg" class="banner-img" src="" alt="بانر الغرف" />
+</div>
+
+<!-- ايقونات التصنيف والقبيلة -->
+<div class="icons-container">
+  <div class="icon-box" id="rankingBtn">
+    <i class="fas fa-trophy"></i>
+    <span>التصنيف</span>
+  </div>
+  <div class="icon-box" id="tribeBtn">
+    <i class="fas fa-crown"></i>
+    <span>القبيلة</span>
+  </div>
+</div>
+
+<div class="room-list" id="roomList">
+  <div class="loading">جاري تحميل الغرف...</div>
+</div>
+
+<div class="bottom-nav">
+  <a href="profile.html" class="nav-item">
+    <span class="nav-icon">👤</span>
+    <span>أنا</span>
+  </a>
+  <a href="messages.html" class="nav-item">
+    <span class="nav-icon">💬</span>
+    <span>رسالة</span>
+  </a>
+  <a href="tribe.html" class="nav-item">
+    <span class="nav-icon">👑</span>
+    <span>القبيلة</span>
+  </a>
+  <a href="#" class="nav-item active">
+    <span class="nav-icon">💭</span>
+    <span>غرفة</span>
+  </a>
+</div>
+
+<!-- نافذة المعلومات -->
+<div class="popup-overlay" id="popupOverlay" style="display:none;"></div>
+<div class="user-info-popup" id="userInfoPopup" style="display:none;">
+  <h3>معلومات المستخدم</h3>
+  <img id="popupUserImg" src="" alt="صورة المستخدم">
+  <div id="popupUserName"></div>
+  <div id="popupUserLevel"></div>
+  <button class="close-popup" onclick="closeUserPopup()">إغلاق</button>
+</div>
+
+<!-- Firebase v8 -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBpXttCdB3QXFY_EtJHvulTnHnQF87skJY",
+  authDomain: "poor-ko.firebaseapp.com",
+  databaseURL: "https://poor-ko-default-rtdb.firebaseio.com",
+  projectId: "poor-ko",
+  storageBucket: "poor-ko.firebasestorage.app",
+  messagingSenderId: "308580632283",
+  appId: "1:308580632283:web:ce43d2ec53af9cce372efe",
+  measurementId: "G-NB3HK0V93P"
+};
+firebase.initializeApp(firebaseConfig);
+
+// جلب البانر من قاعدة البيانات
+firebase.database().ref("banner").on("value", snap => {
+  const bannerUrl = snap.val();
+  if(bannerUrl){
+    document.getElementById("bannerImg").src = bannerUrl;
+  }
+});
+
+// جلب خلفية الصفحة من قاعدة البيانات
+firebase.database().ref("background").on("value", snap => {
+  const bgUrl = snap.val();
+  if(bgUrl){
+    document.body.style.backgroundImage = `url('${bgUrl}')`;
+  }
+});
+
+// جلب بيانات المستخدم الحالي
+let currentUser = null;
+function loadCurrentUser() {
+  const userId = localStorage.getItem('user_id') || 'default_user';
+  firebase.database().ref('users/' + userId).on('value', snapshot => {
+    if (snapshot.exists()) {
+      currentUser = snapshot.val();
+      console.log('تم تحميل بيانات المستخدم:', currentUser);
+      
+      // تحديث معلومات المستخدم في الهيدر
+      document.getElementById('userAvatar').src = currentUser.avatar || 'https://via.placeholder.com/50x50?text=صورة';
+      document.getElementById('userName').textContent = currentUser.name || 'مستخدم جديد';
+      document.getElementById('userLevel').textContent = `المستوى: ${currentUser.level || 1}`;
+    } else {
+      // إنشاء مستخدم افتراضي إذا لم يكن موجوداً
+      currentUser = {
+        name: 'مستخدم جديد',
+        level: 1,
+        avatar: 'https://via.placeholder.com/50x50?text=صورة',
+        tribe: 'بدون قبيلة'
+      };
+      firebase.database().ref('users/' + userId).set(currentUser);
+      
+      // تحديث معلومات المستخدم في الهيدر
+      document.getElementById('userAvatar').src = currentUser.avatar;
+      document.getElementById('userName').textContent = currentUser.name;
+      document.getElementById('userLevel').textContent = `المستوى: ${currentUser.level}`;
+    }
+  });
+}
+
+// جلب الغرف من قاعدة البيانات
+const roomList = document.getElementById("roomList");
+firebase.database().ref("rooms").on("value", snapshot => {
+  roomList.innerHTML = '';
+  
+  if (!snapshot.exists()) {
+    roomList.innerHTML = '<div class="no-rooms">لا توجد غرف متاحة حالياً</div>';
+    return;
+  }
+  
+  snapshot.forEach(childSnapshot => {
+    const room = childSnapshot.val();
+    const div = document.createElement("div");
+    div.className = "room";
+    
+    // التحقق مما إذا كانت الخلفية متحركة (GIF)
+    const isBgGif = room.background && room.background.toLowerCase().endsWith('.gif');
+    
+    // التحقق مما إذا كانت الصورة متحركة (GIF)
+    const isFrameGif = room.frame && room.frame.toLowerCase().endsWith('.gif');
+    
+    // تحديد نوع الغرفة (افتراضية)
+    const roomType = room.type || 'basic';
+    const roomTypeText = roomType === 'premium' ? 'مميزة' : roomType === 'vip' ? 'VIP' : 'عادية';
+    const roomTypeClass = roomType === 'premium' ? 'premium-badge' : roomType === 'vip' ? 'vip-badge' : '';
+    
+    // إضافة خلفية متحركة للغرفة إذا كانت موجودة
+    if (room.background) {
+      div.style.backgroundImage = `url('${room.background}')`;
+    }
+    
+    div.innerHTML = `
+      <div class="room-overlay"></div>
+      <div class="room-frame-container">
+        <img class="room-frame" src="${room.frame || 'https://via.placeholder.com/70x70?text=إطار'}" />
+        ${isFrameGif ? '<div class="gif-indicator">GIF</div>' : ''}
+      </div>
+      <div class="room-info">
+        <div class="room-title">${room.name || 'غرفة بدون اسم'}</div>
+        <div class="room-users">👥 ${room.users || 0} متواجد</div>
+        <div class="room-tags">
+          ${room.tags ? room.tags.map(tag => `<span class="tag">${tag}</span>`).join('') : ''}
+        </div>
+      </div>
+      <div class="room-type-badge ${roomTypeClass}">${roomTypeText}</div>
+      ${isBgGif ? '<div class="gif-indicator" style="top: 10px; right: 10px;">خلفية متحركة</div>' : ''}
+    `;
+    
+    div.onclick = () => {
+      localStorage.setItem("room_id", childSnapshot.key);
+      window.location.href = "koml.html";
+    };
+    
+    roomList.appendChild(div);
+  });
+});
+
+// أحداث الأيقونات
+document.getElementById('rankingBtn').addEventListener('click', function() {
+  alert('سيتم اضافته قريباً');
+});
+
+document.getElementById('tribeBtn').addEventListener('click', function() {
+  alert('سيتم اضافته قريباً');
+});
+
+// وظائف نافذة المعلومات
+function showUserInfo(userId) {
+  firebase.database().ref('users/' + userId).once('value').then(snapshot => {
+    if (snapshot.exists()) {
+      const user = snapshot.val();
+      document.getElementById('popupUserImg').src = user.avatar || 'https://via.placeholder.com/80x80?text=صورة';
+      document.getElementById('popupUserName').textContent = user.name || 'مستخدم';
+      document.getElementById('popupUserLevel').textContent = `المستوى: ${user.level || 1}`;
+      
+      document.getElementById('userInfoPopup').style.display = 'block';
+      document.getElementById('popupOverlay').style.display = 'block';
+    }
+  });
+}
+
+function closeUserPopup() {
+  document.getElementById('userInfoPopup').style.display = 'none';
+  document.getElementById('popupOverlay').style.display = 'none';
+}
+
+// إضافة تأثيرات تفاعلية للأيقونات
+document.querySelectorAll('.icon-box').forEach(box => {
+  box.addEventListener('click', function() {
+    this.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+      this.style.transform = '';
+    }, 150);
+  });
+});
+
+// تحميل بيانات المستخدم عند بدء التشغيل
+loadCurrentUser();
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>غرفة الدردشة المتكاملة</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="responsive.css">
+  <link rel="stylesheet" href="friends.css">
+  <link rel="stylesheet" href="messages.css">
+  <link rel="stylesheet" href="voice-seats.css">
+</head>
+<body>
+
+<!-- شريط التحكم العلوي -->
+<div class="control-bar">
+  <div class="room-info">
+    <div class="room-title" id="roomTitle">غرفة الدردشة</div>
+    <div class="room-status" id="roomStatus">عامة</div>
+    <div class="room-permissions" id="roomPermissions">
+      <span class="permission-tag" id="chatPermission">إرسال رسائل</span>
+      <span class="permission-tag" id="invitePermission">دعوة أعضاء</span>
+    </div>
+  </div>
+  <div class="control-icons">
+    <div class="control-icon users" id="toggleUsersBtn" onclick="toggleUsersSidebar()">
+      <i class="fas fa-users"></i>
+      <span>الأعضاء</span>
+      <span class="notification-badge" id="onlineCountBadge">0</span>
+    </div>
+    <div class="control-icon messages" onclick="openMessagesModal()">
+      <i class="fas fa-envelope"></i>
+      <span>الرسائل</span>
+      <span class="notification-badge" id="unreadMessagesBadge" style="display:none;">0</span>
+    </div>
+    <div class="control-icon friends" onclick="openFriendsModal()">
+      <i class="fas fa-user-friends"></i>
+      <span>الاصدقاء</span>
+      <span class="notification-badge" id="friendRequestsBadge" style="display:none;">0</span>
+    </div>
+    <div class="control-icon profile" onclick="viewProfile()">
+      <i class="fas fa-user"></i>
+      <span>الملف الشخصي</span>
+      <span class="icon-points" id="userPointsBadge">150</span>
+    </div>
+    <div class="control-icon store" onclick="openStoreModal()">
+      <i class="fas fa-store"></i>
+      <span>المتجر</span>
+    </div>
+    <div class="control-icon admin" onclick="showAdminPanel()" id="adminPanelBtn" style="display:none;">
+      <i class="fas fa-shield-alt"></i>
+      <span>إدارة الغرفة</span>
+    </div>
+    <div class="control-icon logout" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>تسجيل خروج</span>
+    </div>
+  </div>
+</div>
+
+<!-- قسم الدردشة الصوتية -->
+<div class="voice-chat-section">
+  <div class="voice-chat-header">
+    <div class="voice-chat-title">
+      <i class="fas fa-microphone"></i>
+      الدردشة الصوتية
+    </div>
+    <div class="voice-stats">
+      <div class="voice-stat">
+        <i class="fas fa-users"></i>
+        <span id="voiceUsersCount">0/5</span>
+      </div>
+      <div class="voice-stat">
+        <i class="fas fa-volume-up"></i>
+        <span id="activeSpeakers">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- زر الانضمام للصوت -->
+  <button class="join-voice-btn" id="joinVoiceBtn" onclick="joinVoiceChat()">
+    <i class="fas fa-microphone"></i>
+    انضم للصوت
+  </button>
+
+  <!-- حاوية المقاعد الصوتية -->
+  <div class="voice-seats-container" id="voiceSeatsContainer">
+    <!-- سيتم إنشاء المقاعد تلقائياً بالجافاسكريبت -->
+  </div>
+</div>
+
+<!-- المحتوى الرئيسية -->
+<div class="main-content">
+  <!-- منطقة الدردشة -->
+  <div class="chat-area">
+    <div class="messages-container" id="messagesContainer">
+      <div class="loading-messages" id="loadingMessages">
+        <div class="loading-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        جاري تحميل الرسائل...
+      </div>
+    </div>
+    
+    <!-- مؤشر الكتابة -->
+    <div class="typing-indicator" id="typingIndicator"></div>
+    
+    <!-- زر التمرير للأسفل -->
+    <div class="scroll-to-bottom" id="scrollToBottomBtn" onclick="scrollToBottom()">
+      <i class="fas fa-arrow-down"></i>
+    </div>
+    
+    <!-- منطقة إرسال الرسائل -->
+    <div class="message-input-area">
+      <!-- زر صندوق الهدايا -->
+      <button class="gift-box-btn" onclick="giftSystem.openGiftBox()" title="صندوق الهدايا المجانية">
+        <i class="fas fa-gift"></i>
+      </button>
+      
+      <div class="message-input-container">
+        <input type="text" class="message-input" id="messageInput" 
+               placeholder="اكتب رسالتك..." 
+               onkeypress="handleKeyPress(event)"
+               oninput="handleTyping()">
+      </div>
+      <button class="send-btn" onclick="sendMessage()">
+        <i class="fas fa-paper-plane"></i>
+        <span>إرسال</span>
+      </button>
+      <button class="send-btn important-btn" onclick="sendImportantMessage()" id="importantMessageBtn" style="display:none;">
+        <i class="fas fa-star"></i>
+        <span>مميزة</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- قائمة الأعضاء -->
+  <div class="users-sidebar" id="usersSidebar">
+    <div class="users-header">
+      <span>الأعضاء المتواجدون (<span id="onlineCount">0</span>)</span>
+      <i class="fas fa-times" onclick="toggleUsersSidebar()"></i>
+    </div>
+    <div class="user-search">
+      <input type="text" id="userSearchInput" placeholder="بحث عن أعضاء..." oninput="filterUsers()">
+    </div>
+    <div class="user-list" id="userList"></div>
+  </div>
+</div>
+
+<!-- نافذة صندوق الهدايا -->
+<div class="gift-box-modal" id="giftBoxModal" style="display:none;">
+  <div class="gift-box-content">
+    <div class="gift-box-header">
+      <h3>🎁 صندوق الهدايا المجانية</h3>
+      <button class="gift-box-close" onclick="giftSystem.closeGiftBox()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="gift-box-body">
+      <div class="gift-search">
+        <input type="text" id="giftSearchInput" placeholder="ابحث عن هدية..." oninput="giftSystem.filterGifts()">
+      </div>
+      <div class="gift-categories">
+        <button class="gift-category-btn active" data-category="all">جميع الهدايا</button>
+        <button class="gift-category-btn" data-category="common">عادية</button>
+        <button class="gift-category-btn" data-category="rare">نادرة</button>
+        <button class="gift-category-btn" data-category="epic">أسطورية</button>
+        <button class="gift-category-btn" data-category="legendary">خرافية</button>
+      </div>
+      <div class="gifts-grid" id="giftsGrid">
+        <!-- سيتم ملؤه بالجافاسكريبت -->
+      </div>
+      <div class="gift-preview" id="giftPreview" style="display:none;">
+        <!-- معاينة الهدية -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة إرسال الهدية -->
+<div class="send-gift-modal" id="sendGiftModal" style="display:none;">
+  <div class="send-gift-content">
+    <div class="send-gift-header">
+      <h3 id="sendGiftTitle">إرسال هدية</h3>
+      <button class="send-gift-close" onclick="giftSystem.closeSendGiftModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="send-gift-body">
+      <div class="selected-gift-preview" id="selectedGiftPreview">
+        <!-- معاينة الهدية المختارة -->
+      </div>
+      <div class="recipient-selection">
+        <label>إرسال إلى:</label>
+        <select id="giftRecipient" class="gift-recipient-select">
+          <option value="">اختر مستلم...</option>
+        </select>
+      </div>
+      <div class="gift-message">
+        <label>رسالة مصاحبة (اختياري):</label>
+        <textarea id="giftMessage" placeholder="اكتب رسالة لطيفة..." rows="3"></textarea>
+      </div>
+      <div class="send-gift-actions">
+        <button class="send-gift-btn" onclick="giftSystem.sendGift()">
+          <i class="fas fa-paper-plane"></i>
+          🎁 إرسال الهدية مجاناً
+        </button>
+        <button class="cancel-gift-btn" onclick="giftSystem.closeSendGiftModal()">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة التحكم الإدارية -->
+<div class="admin-panel" id="adminPanel">
+  <button class="admin-close-btn" onclick="showAdminPanel()">
+    <i class="fas fa-times"></i>
+  </button>
+  <button class="admin-btn" onclick="clearRoomMessages()">
+    <i class="fas fa-trash-alt"></i> تنظيف الغرفة
+  </button>
+  <button class="admin-btn" onclick="openRoomSettings()">
+    <i class="fas fa-cog"></i> إعدادات الغرفة
+  </button>
+  <button class="admin-btn owner-btn" onclick="transferOwnership()" id="transferOwnerBtn" style="display:none;">
+    <i class="fas fa-crown"></i> نقل ملكية الغرفة
+  </button>
+  <button class="admin-btn danger-btn" onclick="sendControlMessage()" id="controlMessageBtn">
+    <i class="fas fa-bullhorn"></i> رسالة تحكم
+  </button>
+</div>
+
+<!-- نافذة خيارات المستخدم -->
+<div class="modal-overlay" id="userOptionsModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeUserOptions()">
+        <i class="fas fa-times"></i>
+      </button>
+      <h3>خيارات المستخدم</h3>
+    </div>
+    
+    <div class="user-profile">
+      <img src="" class="user-profile-avatar" id="selectedUserAvatar" onerror="this.src='https://via.placeholder.com/100'">
+      <div class="user-profile-name" id="selectedUserName"></div>
+      <div class="user-profile-role" id="selectedUserRole"></div>
+      <div class="user-profile-status" id="selectedUserStatus"></div>
+      <div class="user-profile-bio" id="selectedUserBio">لا يوجد وصف</div>
+      <div class="user-profile-points" id="selectedUserPoints">النقاط: 0</div>
+    </div>
+    
+    <div class="modal-body" id="userOptionsBody">
+      <div class="option-item" onclick="viewSelectedUserProfile()">
+        <i class="fas fa-user"></i>
+        <span>عرض الملف الشخصي</span>
+      </div>
+      <div class="option-item" onclick="sendPrivateMessage()">
+        <i class="fas fa-envelope"></i>
+        <span>رسالة خاصة</span>
+      </div>
+      <div class="option-item" onclick="sendFriendRequest()">
+        <i class="fas fa-user-plus"></i>
+        <span>إرسال طلب صداقة</span>
+      </div>
+      <div class="option-item" onclick="giftSystem.sendGiftToSelectedUser()">
+        <i class="fas fa-gift"></i>
+        <span>إرسال هدية</span>
+      </div>
+      <div class="option-item danger-option" onclick="kickUser()" style="display:none;" id="kickOption">
+        <i class="fas fa-user-slash"></i>
+        <span>طرد المستخدم</span>
+      </div>
+      <div class="option-item admin-option" onclick="toggleAdminStatus()" style="display:none;" id="adminOption">
+        <i class="fas fa-shield-alt"></i>
+        <span id="adminToggleText">تعيين كمدير</span>
+      </div>
+      <div class="option-item moderator-option" onclick="toggleModeratorStatus()" style="display:none;" id="moderatorOption">
+        <i class="fas fa-user-shield"></i>
+        <span id="moderatorToggleText">تعيين كمساعد</span>
+      </div>
+      <div class="option-item vip-option" onclick="toggleVIPStatus()" style="display:none;" id="vipOption">
+        <i class="fas fa-star"></i>
+        <span id="vipToggleText">تعيين كـ VIP</span>
+      </div>
+      <div class="option-item owner-option" onclick="transferOwnershipToUser()" style="display:none;" id="transferOwnerOption">
+        <i class="fas fa-crown"></i>
+        <span>نقل ملكية الغرفة</span>
+      </div>
+      <div class="option-item close-option" onclick="closeUserOptions()">
+        <i class="fas fa-times"></i>
+        <span>إغلاق</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة رسالة التحكم -->
+<div class="modal-overlay" id="controlMessageModal" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeControlMessageModal()">
+        <i class="fas fa-times"></i>
+      </button>
+      <h3>إرسال رسالة تحكم</h3>
+    </div>
+    
+    <div class="modal-body">
+      <div style="padding:15px;">
+        <textarea id="controlMessageText" placeholder="أدخل رسالة التحكم..." style="width:100%; height:100px; padding:10px; border-radius:8px; border:1px solid var(--border-color); background-color: var(--bg-color); color: var(--text-color);"></textarea>
+        <div style="margin-top:10px;">
+          <label>إرسال إلى:</label>
+          <select id="controlMessageTarget" style="width:100%; padding:8px; margin-top:5px;">
+            <option value="all">جميع الأعضاء</option>
+            <option value="admins">المديرون فقط</option>
+            <option value="moderators">المساعدون فقط</option>
+            <option value="vips">الأعضاء المميزون فقط</option>
+            <option value="regular">الأعضاء العاديون فقط</option>
+            <option value="specific">مستخدم محدد</option>
+          </select>
+          <select id="controlMessageSpecificUser" style="width:100%; padding:8px; margin-top:5px; display:none;">
+            <!-- سيتم ملؤه بالجافاسكريبت -->
+          </select>
+        </div>
+      </div>
+      <div class="option-item" onclick="submitControlMessage()">
+        <i class="fas fa-paper-plane"></i>
+        <span>إرسال</span>
+      </div>
+      <div class="option-item close-option" onclick="closeControlMessageModal()">
+        <i class="fas fa-times"></i>
+        <span>إلغاء</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة المتجر -->
+<div class="store-modal" id="storeModal">
+  <div class="store-content">
+    <div class="store-header">
+      <h3>متجر الغرفة</h3>
+      <button class="store-close" onclick="closeStoreModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="store-body">
+      <div class="store-categories">
+        <div class="store-category active" data-category="frames">إطارات</div>
+        <div class="store-category" data-category="badges">شارات</div>
+        <div class="store-category" data-category="colors">ألوان</div>
+        <div class="store-category" data-category="titles">ألقاب</div>
+        <div class="store-category" data-category="gifts">هدايا</div>
+      </div>
+      <div class="store-items" id="storeItems">
+        <!-- سيتم ملؤه بالجافاسكريبت -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة طلبات الصداقة -->
+<div class="friends-modal" id="friendsModal">
+  <div class="friends-content">
+    <div class="friends-header">
+      <h3>طلبات الصداقة</h3>
+      <button class="friends-close" onclick="closeFriendsModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="friends-body" id="friendsRequestsList">
+      <!-- سيتم ملؤه بالجافاسكريبت -->
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الرسائل الخاصة -->
+<div class="messages-modal" id="messagesModal">
+  <div class="messages-content">
+    <div class="messages-header">
+      <h3>الرسائل الخاصة</h3>
+      <button class="messages-close" onclick="closeMessagesModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="messages-body" id="privateMessagesList">
+      <!-- سيتم ملؤه بالجافاسكريبت -->
+    </div>
+  </div>
+</div>
+
+<!-- رسالة عدم التصريح -->
+<div class="permission-denied" id="permissionDenied">
+  <div>
+    <i class="fas fa-ban" style="font-size:48px; margin-bottom:20px;"></i>
+    <h2>لا تملك الصلاحية للدخول إلى هذه الغرفة</h2>
+    <p id="permissionMessage"></p>
+    <button onclick="location.href='index.html'" style="margin-top:20px; padding:10px 20px; background:var(--danger-color); color:white; border:none; border-radius:5px; cursor:pointer;">
+      العودة للصفحة الرئيسية
+    </button>
+  </div>
+</div>
+
+<!-- نافذة تحرير الرسالة -->
+<div class="edit-message-modal" id="editMessageModal">
+  <textarea class="edit-message-text" id="editMessageText"></textarea>
+  <div class="edit-message-buttons">
+    <button class="edit-message-cancel" onclick="closeEditModal()">إلغاء</button>
+    <button class="edit-message-save" onclick="saveEditedMessage()">حفظ</button>
+  </div>
+</div>
+
+<!-- إعلامات -->
+<div class="notification" id="notification">
+  <i class="fas fa-info-circle"></i>
+  <span id="notificationMessage">هذه رسالة إعلامية</span>
+</div>
+
+<!-- استدعاء Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+<!-- إنشاء ملف firebase-config.js مباشرة -->
+<script>
+// firebase-config.js
+const firebaseConfig = {
+    apiKey: "AIzaSyBpXttCdB3QXFY_EtJHvulTnHnQF87skJY",
+    authDomain: "poor-ko.firebaseapp.com",
+    databaseURL: "https://poor-ko-default-rtdb.firebaseio.com",
+    projectId: "poor-ko",
+    storageBucket: "poor-ko.firebasestorage.app",
+    messagingSenderId: "308580632283",
+    appId: "1:308580632283:web:ce43d2ec53af9cce372efe",
+    measurementId: "G-NB3HK0V93P"
+};
+
+// تهيئة Firebase
+firebase.initializeApp(firebaseConfig);
+
+// المتغيرات العالمية
+window.currentUser = null;
+window.currentUsername = '';
+window.currentUserAvatar = '';
+window.roomId = null;
+window.isAdmin = false;
+window.isModerator = false;
+window.isVIP = false;
+window.isRoomOwner = false;
+
+console.log('Firebase initialized successfully');
+</script>
+
+<!-- باقي الملفات مرتبة حسب التبعيات -->
+<script src="ui-components.js"></script>
+<script src="user-management.js"></script>
+<script src="app.js"></script>
+<script src="admin-functions.js"></script>
+<script src="voice-seats.js"></script>
+<script src="gifts.js"></script>
+<script src="chat-functions.js"></script>
+
+</body>
+</html>

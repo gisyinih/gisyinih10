@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق غرف الدردشة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            animation: fadeIn 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 8s infinite linear;
+        }
+
+        .logo-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 25px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .logo {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            border: 4px solid white;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover img {
+            transform: scale(1.1);
+        }
+
+        .logo-ring {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px dashed #667eea;
+            animation: rotate 20s infinite linear;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.2rem;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            animation: slideIn 1s ease-out;
+        }
+
+        .features {
+            text-align: right;
+            margin: 30px 0;
+            animation: slideIn 1.2s ease-out;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateX(-5px);
+        }
+
+        .feature:hover::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: #667eea;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .feature i {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover i {
+            transform: scale(1.1);
+        }
+
+        .feature span {
+            font-weight: 600;
+            color: #444;
+            font-size: 1.1rem;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s infinite;
+            font-weight: 600;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-btn:active {
+            transform: translateY(-2px);
+        }
+
+        .start-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: translateX(-100%);
+        }
+
+        .start-btn:hover::after {
+            animation: shine 1.5s ease;
+        }
+
+        .language-switcher {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .chat-bubbles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: floatBubble 15s infinite ease-in-out;
+        }
+
+        .image-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .loading-text {
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .fallback-icon {
+            font-size: 3rem;
+        }
+
+        .image-warning {
+            background: #ffeb3b;
+            color: #333;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shine {
+            to { transform: translateX(100%); }
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(45deg) translateX(-100%); }
+            100% { transform: rotate(45deg) translateX(100%); }
+        }
+
+        @keyframes floatBubble {
+            0%, 100% { 
+                transform: translateY(0) translateX(0); 
+            }
+            25% { 
+                transform: translateY(-20px) translateX(10px); 
+            }
+            50% { 
+                transform: translateY(-40px) translateX(-10px); 
+            }
+            75% { 
+                transform: translateY(-20px) translateX(-5px); 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .logo-container {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .feature span {
+                font-size: 1rem;
+            }
+            
+            .start-btn {
+                padding: 14px 35px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 15px;
+            }
+            
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .logo-container {
+                width: 90px;
+                height: 90px;
+            }
+            
+            .feature {
+                padding: 12px;
+            }
+            
+            .feature i {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-bubbles" id="bubbles"></div>
+
+    <div class="language-switcher">
+        <button class="lang-btn" onclick="switchLanguage('en')">English</button>
+        <button class="lang-btn" onclick="switchLanguage('ar')">العربية</button>
+    </div>
+
+    <div class="container">
+        <div class="logo-container">
+            <div class="logo" id="logo">
+                <!-- الصورة k.png في نفس المجلد -->
+                <img id="userImage" src="k.png" alt="صورة التطبيق" 
+                     onload="hideLoading()" 
+                     onerror="showFallbackIcon()">
+                <div class="image-loading" id="imageLoading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <div class="loading-text">جاري تحميل الصورة...</div>
+                </div>
+                <div class="fallback-icon" id="fallbackIcon" style="display: none;">
+                    <i class="fas fa-comments"></i>
+                </div>
+            </div>
+            <div class="logo-ring"></div>
+        </div>
+        
+        <div class="image-warning" id="imageWarning" style="display: none;">
+            ⚠️ الصورة كبيرة الحجم - يوصى بضغطها لتحسين الأداء
+        </div>
+
+        <h1 id="title">مرحباً بك في دردشة</h1>
+        <p class="subtitle" id="subtitle">انضم إلى محادثات رائعة وتواصل مع الأصدقاء في غرف دردشة متنوعة</p>
+        
+        <div class="features">
+            <div class="feature">
+                <span>غرف دردشة متنوعة</span>
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="feature">
+                <span>تواصل في الوقت الحقيقي</span>
+                <i class="fas fa-bolt"></i>
+            </div>
+            <div class="feature">
+                <span>واجهة سهلة الاستخدام</span>
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+        </div>
+
+        <button class="start-btn" id="startButton" onclick="goToLogin()">
+            ابدأ الآن <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>
+        </button>
+    </div>
+
+    <script>
+        let imageLoadStartTime;
+
+        function goToLogin() {
+            const button = document.querySelector('.start-btn');
+            button.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                window.location.href = 'login.html';
+            }, 300);
+        }
+
+        function switchLanguage(lang) {
+            const title = document.getElementById('title');
+            const subtitle = document.getElementById('subtitle');
+            const startButton = document.getElementById('startButton');
+            
+            if (lang === 'en') {
+                title.textContent = 'Welcome to ChatApp';
+                subtitle.textContent = 'Join amazing conversations and connect with friends in various chat rooms';
+                startButton.innerHTML = 'Get Started <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>';
+            } else {
+                title.textContent = 'مرحباً بك في دردشة';
+                subtitle.textContent = 'انضم إلى محادثات رائعة وتواصل مع الأصدقاء في غرف دردشة متنوعة';
+                startButton.innerHTML = 'ابدا الآن <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>';
+            }
+        }
+
+        function hideLoading() {
+            const loadTime = Date.now() - imageLoadStartTime;
+            document.getElementById('imageLoading').style.display = 'none';
+            document.getElementById('userImage').style.display = 'block';
+            
+            // إظهار تحذير إذا استغرق التحميل أكثر من 3 ثوانٍ
+            if (loadTime > 3000) {
+                document.getElementById('imageWarning').style.display = 'block';
+            }
+        }
+
+        function showFallbackIcon() {
+            document.getElementById('imageLoading').style.display = 'none';
+            document.getElementById('userImage').style.display = 'none';
+            document.getElementById('fallbackIcon').style.display = 'flex';
+        }
+
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const colors = ['rgba(255,255,255,0.1)', 'rgba(255,255,255,0.05)', 'rgba(255,255,255,0.15)'];
+            
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                const size = Math.random() * 60 + 20;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 15;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${left}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.animationDelay = `${delay}s`;
+                bubble.style.animationDuration = `${duration}s`;
+                bubble.style.background = color;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+
+        function optimizeImageLoading() {
+            const img = document.getElementById('userImage');
+            const loading = document.getElementById('imageLoading');
+            const fallback = document.getElementById('fallbackIcon');
+            
+            img.style.display = 'none';
+            loading.style.display = 'flex';
+            fallback.style.display = 'none';
+            
+            // بدء قياس وقت التحميل
+            imageLoadStartTime = Date.now();
+            
+            // محاولة تحميل الصورة بعد تأخير بسيط
+            setTimeout(() => {
+                img.src = 'k.png?' + new Date().getTime(); // إضافة timestamp لمنع التخزين المؤقت
+            }, 100);
+        }
+
+        window.onload = function() {
+            createBubbles();
+            optimizeImageLoading();
+            
+            // إذا لم تحمل الصورة خلال 10 ثوانٍ، استخدم الأيقونة البديلة
+            setTimeout(() => {
+                if (document.getElementById('imageLoading').style.display !== 'none') {
+                    showFallbackIcon();
+                    document.getElementById('imageWarning').style.display = 'block';
+                }
+            }, 10000);
+        };
+    </script>
+</body>
+</html>

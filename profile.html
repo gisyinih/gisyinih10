@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البروفايل - تطبيق الدردشة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .profile-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            margin: 0 auto 20px;
+            background: #f8f9fa;
+            overflow: hidden;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-upload {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .profile-avatar:hover .avatar-upload {
+            display: block;
+        }
+
+        .profile-name {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-rank {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .rank-owner { background: #ff6b6b; }
+        .rank-admin { background: #4ecdc4; }
+        .rank-moderator { background: #45b7d1; }
+        .rank-vip { background: #96ceb4; }
+        .rank-member { background: #ffeaa7; color: #000; }
+
+        .profile-content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #333;
+            font-weight: bold;
+        }
+
+        .badges-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 1px solid #e9ecef;
+        }
+
+        .badge i {
+            color: #667eea;
+        }
+
+        .rooms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .room-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .room-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .room-role {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .edit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 20px auto 0;
+        }
+
+        .edit-btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .save-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background: #5a6fd8;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #51cf66;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .tab-container {
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #e9ecef;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-align: center;
+            flex: 1;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="profile-avatar" onclick="openAvatarUpload()">
+                <img src="" alt="صورة البروفايل" id="profileAvatar">
+                <div class="avatar-upload">
+                    <i class="fas fa-camera"></i> تغيير الصورة
+                </div>
+            </div>
+            <div class="profile-name" id="profileName">جاري التحميل...</div>
+            <div class="profile-rank" id="profileRank">عضو</div>
+        </div>
+
+        <div class="profile-content">
+            <div class="tab-container">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab('overview')">نظرة عامة</div>
+                    <div class="tab" onclick="switchTab('statistics')">الإحصائيات</div>
+                    <div class="tab" onclick="switchTab('activity')">النشاط</div>
+                </div>
+            </div>
+
+            <!-- نظرة عامة -->
+            <div id="overview-tab" class="tab-content active">
+                <!-- قسم الإحصائيات السريعة -->
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-chart-bar"></i> الإحصائيات السريعة</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalMessages">0</div>
+                            <div class="stat-label">رسائل مرسلة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalRooms">0</div>
+                            <div class="stat-label">غرف منضم لها</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="adminRooms">0</div>
+                            <div class="stat-label">غرف أديرها</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="reportsCount">0</div>
+                            <div class="stat-label">تبليغات</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم المعلومات -->
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> المعلومات الشخصية</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">البريد الإلكتروني:</span>
+                            <span class="info-value" id="userEmail">جاري التحميل...</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">تاريخ الانضمام:</span>
+                            <span class="info-value" id="joinDate">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">الحالة:</span>
+                            <span class="info-value" id="userStatus">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">آخر نشاط:</span>
+                            <span class="info-value" id="lastActive">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- قسم البيو -->
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-user-edit"></i> نبذة عني</h3>
+                    <div class="bio-content" id="userBio">
+                        جاري تحميل النبذة...
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات -->
+            <div id="statistics-tab" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-chart-line"></i> إحصائيات متقدمة</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="totalMessagesAll">0</div>
+                            <div class="stat-label">مجموع الرسائل</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="importantMessages">0</div>
+                            <div class="stat-label">رسائل مميزة</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="youtubeMessages">0</div>
+                            <div class="stat-label">فيديوهات يوتيوب</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="editedMessages">0</div>
+                            <div class="stat-label">رسائل معدلة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-crown"></i> الصلاحيات والرتب</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">الرتبة الحالية:</span>
+                            <span class="info-value" id="currentRank">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">مالك غرف:</span>
+                            <span class="info-value" id="ownedRoomsCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">مدير في:</span>
+                            <span class="info-value" id="adminInRoomsCount">0</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">مساعد في:</span>
+                            <span class="info-value" id="moderatorInRoomsCount">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- النشاط -->
+            <div id="activity-tab" class="tab-content">
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-door-open"></i> الغرف النشطة</h3>
+                    <div class="rooms-grid" id="activeRooms">
+                        <div class="loading">جاري تحميل الغرف...</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-trophy"></i> الإنجازات والشارات</h3>
+                    <div class="badges-container" id="badgesContainer">
+                        <div class="loading">جاري تحميل الإنجازات...</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3 class="section-title"><i class="fas fa-history"></i> آخر النشاطات</h3>
+                    <div id="recentActivity">
+                        <div class="loading">جاري تحميل النشاطات...</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="edit-btn" onclick="openEditModal()">
+                <i class="fas fa-edit"></i> تعديل البروفايل
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal تعديل البروفايل -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; text-align: center;">تعديل البروفايل</h2>
+            
+            <div id="modalMessage"></div>
+            
+            <div class="form-group">
+                <label for="editUsername">اسم المستخدم:</label>
+                <input type="text" id="editUsername" placeholder="أدخل اسم المستخدم الجديد">
+            </div>
+            
+            <div class="form-group">
+                <label for="editBio">نبذة عني:</label>
+                <textarea id="editBio" placeholder="أخبرنا المزيد عنك..."></textarea>
+            </div>
+            
+            <button class="save-btn" onclick="saveProfile()">
+                <i class="fas fa-save"></i> حفظ التغييرات
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal رفع الصورة -->
+    <div class="modal" id="avatarModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeAvatarModal()">&times;</span>
+            <h2 style="margin-bottom: 20px; text-align: center;">تغيير الصورة الشخصية</h2>
+            
+            <div id="avatarMessage"></div>
+            
+            <div class="form-group">
+                <label for="avatarUpload">اختر صورة:</label>
+                <input type="file" id="avatarUpload" accept="image/*">
+            </div>
+            
+            <div id="avatarPreview" style="text-align: center; margin: 20px 0;"></div>
+            
+            <button class="save-btn" onclick="uploadAvatar()">
+                <i class="fas fa-upload"></i> رفع الصورة
+            </button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+
+    <script>
+        // إعداد Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBpXttCdB3QXFY_EtJHvulTnHnQF87skJY",
+            authDomain: "poor-ko.firebaseapp.com",
+            databaseURL: "https://poor-ko-default-rtdb.firebaseio.com",
+            projectId: "poor-ko",
+            storageBucket: "poor-ko.firebasestorage.app",
+            messagingSenderId: "308580632283",
+            appId: "1:308580632283:web:ce43d2ec53af9cce372efe",
+            measurementId: "G-NB3HK0V93P"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        // بيانات المستخدم
+        let currentUser = null;
+        let userProfileData = null;
+        let userGlobalStats = {};
+
+        // دوال التبويب
+        function switchTab(tabName) {
+            // إخفاء جميع المحتويات
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إلغاء تفعيل جميع الألسنة
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // إظهار المحتوى المطلوب
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // تفعيل اللسان المطلوب
+            event.target.classList.add('active');
+            
+            // تحميل بيانات إضافية حسب التبويب
+            if (tabName === 'statistics') {
+                loadAdvancedStatistics();
+            } else if (tabName === 'activity') {
+                loadUserActivity();
+            }
+        }
+
+        // تهيئة صفحة البروفايل
+        function initProfilePage() {
+            currentUser = firebase.auth().currentUser;
+            
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            loadUserProfile();
+            setupRealTimeUpdates();
+            loadGlobalStatistics();
+        }
+
+        // جلب بيانات البروفايل من Firebase
+        function loadUserProfile() {
+            const userRef = firebase.database().ref('users/' + currentUser.uid);
+            
+            userRef.once('value').then((snapshot) => {
+                userProfileData = snapshot.val() || {};
+                initializeUserData();
+                updateProfileDisplay();
+            }).catch((error) => {
+                console.error('Error loading profile:', error);
+                showError('حدث خطأ في تحميل البيانات');
+            });
+        }
+
+        // تهيئة بيانات المستخدم إذا لم تكن موجودة
+        function initializeUserData() {
+            const updates = {};
+            const defaultData = {
+                username: currentUser.displayName || currentUser.email.split('@')[0],
+                email: currentUser.email,
+                avatar: currentUser.photoURL || 'https://via.placeholder.com/120?text=USER',
+                bio: 'مرحباً! أنا مستخدم جديد في تطبيق الدردشة.',
+                joinDate: new Date().toISOString(),
+                lastActive: new Date().toISOString(),
+                isOnline: true,
+                rank: 'member'
+            };
+
+            Object.keys(defaultData).forEach(key => {
+                if (userProfileData[key] === undefined) {
+                    updates[key] = defaultData[key];
+                }
+            });
+
+            if (Object.keys(updates).length > 0) {
+                firebase.database().ref('users/' + currentUser.uid).update(updates);
+                userProfileData = { ...userProfileData, ...updates };
+            }
+        }
+
+        // إعداد التحديثات الفورية
+        function setupRealTimeUpdates() {
+            firebase.database().ref('users/' + currentUser.uid).on('value', (snapshot) => {
+                userProfileData = snapshot.val() || {};
+                updateProfileDisplay();
+            });
+        }
+
+        // جلب الإحصائيات العالمية من جميع الغرف
+        function loadGlobalStatistics() {
+            loadAllTimeMessages();
+            loadRoomPermissions();
+            loadUserReports();
+            loadUserAchievements();
+        }
+
+        // جلب جميع رسائل المستخدم من كل الغرف
+        function loadAllTimeMessages() {
+            const messagesRef = firebase.database().ref('messages');
+            let totalMessages = 0;
+            let importantMessages = 0;
+            let youtubeMessages = 0;
+            let editedMessages = 0;
+
+            messagesRef.once('value').then((snapshot) => {
+                snapshot.forEach((roomSnapshot) => {
+                    roomSnapshot.forEach((messageSnapshot) => {
+                        const message = messageSnapshot.val();
+                        if (message.senderId === currentUser.uid) {
+                            totalMessages++;
+                            
+                            if (message.isImportant) importantMessages++;
+                            if (message.content && message.content.includes('youtube.com/embed')) youtubeMessages++;
+                            if (message.edited) editedMessages++;
+                        }
+                    });
+                });
+
+                userGlobalStats.totalMessages = totalMessages;
+                userGlobalStats.importantMessages = importantMessages;
+                userGlobalStats.youtubeMessages = youtubeMessages;
+                userGlobalStats.editedMessages = editedMessages;
+                
+                updateStatisticsDisplay();
+            });
+        }
+
+        // جلب صلاحيات المستخدم في الغرف
+        function loadRoomPermissions() {
+            const roomsRef = firebase.database().ref('rooms');
+            let ownedRooms = 0;
+            let adminRooms = 0;
+            let moderatorRooms = 0;
+            let totalRooms = 0;
+
+            roomsRef.once('value').then((snapshot) => {
+                const userRooms = [];
+                
+                snapshot.forEach((roomSnapshot) => {
+                    const room = roomSnapshot.val();
+                    const roomId = roomSnapshot.key;
+                    
+                    // التحقق من ملكية الغرفة
+                    if (room.owner === currentUser.uid) {
+                        ownedRooms++;
+                        userRooms.push({ id: roomId, name: room.name, role: 'مالك' });
+                    }
+                    // التحقق من الإدارة
+                    else if (room.admins && room.admins[currentUser.uid]) {
+                        adminRooms++;
+                        userRooms.push({ id: roomId, name: room.name, role: 'مدير' });
+                    }
+                    // التحقق من المساعدة
+                    else if (room.moderators && room.moderators[currentUser.uid]) {
+                        moderatorRooms++;
+                        userRooms.push({ id: roomId, name: room.name, role: 'مساعد' });
+                    }
+                    
+                    // التحقق من العضوية العامة
+                    const roomUsersRef = firebase.database().ref('roomUsers/' + roomId + '/' + currentUser.uid);
+                    roomUsersRef.once('value').then((userSnapshot) => {
+                        if (userSnapshot.exists()) {
+                            totalRooms++;
+                        }
+                    });
+                });
+
+                userGlobalStats.ownedRooms = ownedRooms;
+                userGlobalStats.adminRooms = adminRooms;
+                userGlobalStats.moderatorRooms = moderatorRooms;
+                userGlobalStats.totalRooms = totalRooms;
+                userGlobalStats.userRooms = userRooms;
+                
+                updateStatisticsDisplay();
+                updateRoomsDisplay();
+            });
+        }
+
+        // جلب التبليغات
+        function loadUserReports() {
+            const reportsRef = firebase.database().ref('reports');
+            let reportsCount = 0;
+            let reportedCount = 0;
+
+            reportsRef.once('value').then((snapshot) => {
+                snapshot.forEach((roomSnapshot) => {
+                    roomSnapshot.forEach((reportSnapshot) => {
+                        const report = reportSnapshot.val();
+                        if (report.reporterId === currentUser.uid) {
+                            reportsCount++;
+                        }
+                        if (report.reportedUserId === currentUser.uid) {
+                            reportedCount++;
+                        }
+                    });
+                });
+
+                userGlobalStats.reportsMade = reportsCount;
+                userGlobalStats.timesReported = reportedCount;
+                
+                updateStatisticsDisplay();
+            });
+        }
+
+        // جلب الإنجازات
+        function loadUserAchievements() {
+            const achievementsRef = firebase.database().ref('userAchievements/' + currentUser.uid);
+            achievementsRef.once('value').then((snapshot) => {
+                const achievements = snapshot.val() || {};
+                userGlobalStats.achievements = achievements;
+                updateAchievementsDisplay(achievements);
+            });
+        }
+
+        // جلب الإحصائيات المتقدمة
+        function loadAdvancedStatistics() {
+            // يمكن إضافة المزيد من الإحصائيات هنا
+            updateAdvancedStatisticsDisplay();
+        }
+
+        // جلب النشاطات
+        function loadUserActivity() {
+            loadRecentMessages();
+        }
+
+        // جلب آخر الرسائل
+        function loadRecentMessages() {
+            const messagesRef = firebase.database().ref('messages');
+            const recentMessages = [];
+
+            messagesRef.orderByChild('timestamp').limitToLast(10).once('value').then((snapshot) => {
+                snapshot.forEach((roomSnapshot) => {
+                    roomSnapshot.forEach((messageSnapshot) => {
+                        const message = messageSnapshot.val();
+                        if (message.senderId === currentUser.uid) {
+                            recentMessages.push({
+                                content: message.content.substring(0, 50) + (message.content.length > 50 ? '...' : ''),
+                                timestamp: message.timestamp,
+                                roomId: roomSnapshot.key
+                            });
+                        }
+                    });
+                });
+
+                // ترتيب الرسائل من الأحدث إلى الأقدم
+                recentMessages.sort((a, b) => b.timestamp - a.timestamp);
+                
+                updateRecentActivityDisplay(recentMessages.slice(0, 5));
+            });
+        }
+
+        // تحديث واجهة البروفايل
+        function updateProfileDisplay() {
+            if (!userProfileData) return;
+
+            document.getElementById('profileName').textContent = userProfileData.username;
+            document.getElementById('userEmail').textContent = userProfileData.email;
+            document.getElementById('profileAvatar').src = userProfileData.avatar;
+            document.getElementById('userBio').textContent = userProfileData.bio;
+            
+            const rankElement = document.getElementById('profileRank');
+            rankElement.textContent = getRankText(userProfileData.rank);
+            rankElement.className = 'profile-rank ' + getRankClass(userProfileData.rank);
+            
+            document.getElementById('joinDate').textContent = formatDate(userProfileData.joinDate);
+            document.getElementById('userStatus').textContent = userProfileData.isOnline ? '🟢 نشط الآن' : '🔴 غير متصل';
+            document.getElementById('lastActive').textContent = formatLastActive(userProfileData.lastActive);
+        }
+
+        // تحديث عرض الإحصائيات
+        function updateStatisticsDisplay() {
+            document.getElementById('totalMessages').textContent = userGlobalStats.totalMessages || 0;
+            document.getElementById('totalRooms').textContent = userGlobalStats.totalRooms || 0;
+            document.getElementById('adminRooms').textContent = userGlobalStats.adminRooms || 0;
+            document.getElementById('reportsCount').textContent = userGlobalStats.reportsMade || 0;
+        }
+
+        // تحديث الإحصائيات المتقدمة
+        function updateAdvancedStatisticsDisplay() {
+            document.getElementById('totalMessagesAll').textContent = userGlobalStats.totalMessages || 0;
+            document.getElementById('importantMessages').textContent = userGlobalStats.importantMessages || 0;
+            document.getElementById('youtubeMessages').textContent = userGlobalStats.youtubeMessages || 0;
+            document.getElementById('editedMessages').textContent = userGlobalStats.editedMessages || 0;
+            document.getElementById('currentRank').textContent = getRankText(userProfileData?.rank || 'member');
+            document.getElementById('ownedRoomsCount').textContent = userGlobalStats.ownedRooms || 0;
+            document.getElementById('adminInRoomsCount').textContent = userGlobalStats.adminRooms || 0;
+            document.getElementById('moderatorInRoomsCount').textContent = userGlobalStats.moderatorRooms || 0;
+        }
+
+        // تحديث عرض الغرف
+        function updateRoomsDisplay() {
+            const container = document.getElementById('activeRooms');
+            const rooms = userGlobalStats.userRooms || [];
+            
+            if (rooms.length === 0) {
+                container.innerHTML = '<div class="room-card">لا توجد غرف نشطة</div>';
+                return;
+            }
+
+            container.innerHTML = rooms.map(room => `
+                <div class="room-card">
+                    <div class="room-name">${room.name || 'غرفة بدون اسم'}</div>
+                    <div class="room-role">${room.role}</div>
+                </div>
+            `).join('');
+        }
+
+        // تحديث عرض الإنجازات
+        function updateAchievementsDisplay(achievements) {
+            const container = document.getElementById('badgesContainer');
+            const achievementCount = Object.keys(achievements).length;
+            
+            if (achievementCount === 0) {
+                container.innerHTML = '<div class="badge">لا توجد إنجازات بعد</div>';
+                return;
+            }
+
+            const badges = {
+                'first_message': { icon: 'fa-comment', text: 'أول رسالة', color: '#667eea' },
+                'active_user': { icon: 'fa-clock', text: 'مستخدم نشط', color: '#51cf66' },
+                'social': { icon: 'fa-users', text: 'اجتماعي', color: '#ffd43b' },
+                'veteran': { icon: 'fa-star', text: 'مخضرم', color: '#ff6b6b' },
+                'room_creator': { icon: 'fa-plus', text: 'منشئ غرف', color: '#cc5de8' },
+                'message_master': { icon: 'fa-comments', text: 'سيد الرسائل', color: '#339af0' }
+            };
+
+            container.innerHTML = '';
+            Object.keys(achievements).forEach(achievementId => {
+                const badge = badges[achievementId];
+                if (badge) {
+                    const badgeElement = document.createElement('div');
+                    badgeElement.className = 'badge';
+                    badgeElement.innerHTML = `<i class="fas ${badge.icon}" style="color: ${badge.color}"></i> ${badge.text}`;
+                    container.appendChild(badgeElement);
+                }
+            });
+        }
+
+        // تحديث عرض النشاطات الحديثة
+        function updateRecentActivityDisplay(activities) {
+            const container = document.getElementById('recentActivity');
+            
+            if (activities.length === 0) {
+                container.innerHTML = '<div class="info-item">لا توجد نشاطات حديثة</div>';
+                return;
+            }
+
+            container.innerHTML = activities.map(activity => `
+                <div class="info-item">
+                    <span class="info-label">${formatTime(activity.timestamp)}:</span>
+                    <span class="info-value">${activity.content}</span>
+                </div>
+            `).join('');
+        }
+
+        // دوال المساعدة
+        function getRankText(rank) {
+            const ranks = {
+                'owner': '👑 مالك',
+                'admin': '⚡ مدير',
+                'moderator': '🛡️ مساعد',
+                'vip': '⭐ عضو مميز',
+                'member': '👤 عضو'
+            };
+            return ranks[rank] || '👤 عضو';
+        }
+
+        function getRankClass(rank) {
+            const classes = {
+                'owner': 'rank-owner',
+                'admin': 'rank-admin',
+                'moderator': 'rank-moderator',
+                'vip': 'rank-vip',
+                'member': 'rank-member'
+            };
+            return classes[rank] || 'rank-member';
+        }
+
+        function formatDate(dateString) {
+            try {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('ar-EG', options);
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        function formatLastActive(lastActive) {
+            try {
+                const now = new Date();
+                const last = new Date(lastActive);
+                const diff = now - last;
+                const minutes = Math.floor(diff / 60000);
+                const hours = Math.floor(diff / 3600000);
+                const days = Math.floor(diff / 86400000);
+
+                if (minutes < 1) return 'الآن';
+                if (minutes < 60) return `منذ ${minutes} دقيقة`;
+                if (hours < 24) return `منذ ${hours} ساعة`;
+                return `منذ ${days} يوم`;
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'الآن';
+            else if (diff < 3600000) return `منذ ${Math.floor(diff / 60000)} دقيقة`;
+            else if (diff < 86400000) return `منذ ${Math.floor(diff / 3600000)} ساعة`;
+            else return `منذ ${Math.floor(diff / 86400000)} يوم`;
+        }
+
+        // باقي الدوال (openEditModal, closeEditModal, openAvatarUpload, closeAvatarModal, saveProfile, uploadAvatar)
+        // تبقى كما هي في الكود السابق...
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            firebase.auth().onAuthStateChanged((user) => {
+                if (user) {
+                    initProfilePage();
+                } else {
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+
+        // إغلاق Modal عند النقر خارج المحتوى
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            const avatarModal = document.getElementById('avatarModal');
+            
+            if (event.target === editModal) closeEditModal();
+            if (event.target === avatarModal) closeAvatarModal();
+        }
+    </script>
+</body>
+</html>

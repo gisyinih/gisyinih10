@@ -1,0 +1,2114 @@
+:root {
+  --primary-color: #4CAF50;
+  --admin-color: #2196F3;
+  --owner-color: #9C27B0;
+  --moderator-color: #673AB7;
+  --vip-color: #FF9800;
+  --warning-color: #FFC107;
+  --danger-color: #f44336;
+  --success-color: #4CAF50;
+  --bg-color: #f5f5f5;
+  --card-color: #ffffff;
+  --text-color: #333333;
+  --border-color: #dddddd;
+  --shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* أنماط الوضع الداكن */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #121212;
+    --card-color: #1e1e1e;
+    --text-color: #e0e0e0;
+    --border-color: #333333;
+    --shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* شريط التحكم العلوي */
+.control-bar {
+  background-color: var(--card-color);
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 100;
+}
+
+.room-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--primary-color);
+}
+
+.room-status {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.room-permissions {
+  font-size: 12px;
+  margin-right: 10px;
+  color: var(--text-color);
+  display: flex;
+  gap: 5px;
+}
+
+.permission-tag {
+  padding: 2px 6px;
+  border-radius: 10px;
+  background-color: rgba(0,0,0,0.1);
+  font-size: 11px;
+}
+
+.control-icons {
+  display: flex;
+  gap: 15px;
+}
+
+.control-icon {
+  cursor: pointer;
+  color: var(--text-color);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.control-icon:hover {
+  color: var(--primary-color);
+  transform: translateY(-2px);
+}
+
+.control-icon i {
+  font-size: 18px;
+  margin-bottom: 3px;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background-color: var(--danger-color);
+  color: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* منطقة المحتوى الرئيسية */
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* منطقة الدردشة */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-color);
+  position: relative;
+}
+
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  background-color: var(--card-color);
+  background-image: url('https://www.transparenttextures.com/patterns/light-wool.png');
+  scroll-behavior: smooth;
+}
+
+.loading-messages {
+  text-align: center;
+  padding: 10px;
+  color: var(--text-color);
+  font-size: 14px;
+}
+
+/* قائمة المستخدمين */
+.users-sidebar {
+  width: 250px;
+  background-color: var(--card-color);
+  border-left: 1px solid var(--border-color);
+  overflow-y: auto;
+  display: none;
+  transition: all 0.3s;
+}
+
+.users-sidebar.active {
+  display: block;
+}
+
+.users-header {
+  padding: 12px;
+  background-color: var(--primary-color);
+  color: white;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.user-search {
+  padding: 10px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.user-search input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.user-list {
+  padding: 10px;
+}
+
+.user-item {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  background-color: var(--card-color);
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+
+/* أنماط الخلفيات المتحركة للبطاقات */
+.user-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+  background-size: 400% 400%;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.user-item:hover::before {
+  opacity: 0.1;
+  animation: gradientBG 15s ease infinite;
+}
+
+.user-item.vip::before {
+  opacity: 0.1;
+  animation: gradientBG 15s ease infinite;
+}
+
+.user-item.moderator::before {
+  opacity: 0.1;
+  background: linear-gradient(45deg, #673AB7, #9C27B0, #E91E63, #2196F3);
+  background-size: 400% 400%;
+  animation: gradientBG 10s ease infinite;
+}
+
+.user-item.admin::before {
+  opacity: 0.1;
+  background: linear-gradient(45deg, #2196F3, #00BCD4, #03A9F4, #3F51B5);
+  background-size: 400% 400%;
+  animation: gradientBG 8s ease infinite;
+}
+
+.user-item.owner::before {
+  opacity: 0.1;
+  background: linear-gradient(45deg, #9C27B0, #E91E63, #FF5722, #9C27B0);
+  background-size: 400% 400%;
+  animation: gradientBG 12s ease infinite;
+}
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.user-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-left: 10px;
+  border: 2px solid var(--border-color);
+  position: relative;
+  z-index: 1;
+}
+
+.user-name {
+  flex: 1;
+  font-size: 14px;
+  color: var(--text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  z-index: 1;
+}
+
+.user-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ccc;
+  margin-left: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+.user-status.online {
+  background-color: var(--success-color);
+}
+
+.user-status.away {
+  background-color: var(--warning-color);
+}
+
+.user-status.busy {
+  background-color: var(--danger-color);
+}
+
+/* أنماط الرتب والأنيميشن */
+.user-rank {
+  font-size: 12px;
+  margin-left: 5px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: bold;
+  animation: rankGlow 2s infinite alternate;
+  position: relative;
+  z-index: 1;
+}
+
+.rank-owner {
+  background: linear-gradient(45deg, #9C27B0, #E91E63);
+  color: white;
+  text-shadow: 0 0 5px rgba(255,255,255,0.5);
+  box-shadow: 0 0 10px rgba(156, 39, 176, 0.5);
+}
+
+.rank-admin {
+  background: linear-gradient(45deg, #2196F3, #00BCD4);
+  color: white;
+  text-shadow: 0 0 5px rgba(255,255,255,0.5);
+  box-shadow: 0 0 10px rgba(33, 150, 243, 0.5);
+}
+
+.rank-moderator {
+  background: linear-gradient(45deg, #673AB7, #9C27B0);
+  color: white;
+  text-shadow: 0 0 5px rgba(255,255,255,0.5);
+  box-shadow: 0 0 10px rgba(103, 58, 183, 0.5);
+}
+
+.rank-vip {
+  background: linear-gradient(45deg, #FF9800, #FF5722);
+  color: white;
+  text-shadow: 0 0 5px rgba(255,255,255,0.5);
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+}
+
+.rank-member {
+  background: linear-gradient(45deg, #4CAF50, #8BC34A);
+  color: white;
+}
+
+@keyframes rankGlow {
+  0% {
+    box-shadow: 0 0 5px rgba(255,255,255,0.3);
+  }
+  100% {
+    box-shadow: 0 0 15px rgba(255,255,255,0.7);
+  }
+}
+
+/* أنيميشن للأسماء حسب الرتبة */
+.name-animation {
+  display: inline-block;
+  position: relative;
+}
+
+.owner-name {
+  color: #9C27B0;
+  animation: ownerPulse 2s infinite, rainbow 8s infinite;
+}
+
+.admin-name {
+  color: #2196F3;
+  animation: adminShine 3s infinite;
+}
+
+.moderator-name {
+  color: #673AB7;
+  animation: moderatorWave 2.5s infinite;
+}
+
+.vip-name {
+  color: #FF9800;
+  animation: vipGlow 2s infinite;
+}
+
+/* أنيميشن متحرك للأسماء */
+@keyframes rainbow {
+  0% { color: #ff0000; }
+  14% { color: #ff7f00; }
+  28% { color: #ffff00; }
+  42% { color: #00ff00; }
+  57% { color: #0000ff; }
+  71% { color: #4b0082; }
+  85% { color: #9400d3; }
+  100% { color: #ff0000; }
+}
+
+@keyframes ownerPulse {
+  0% { text-shadow: 0 0 5px rgba(156, 39, 176, 0.5); }
+  50% { text-shadow: 0 0 20px rgba(156, 39, 176, 0.8); }
+  100% { text-shadow: 0 0 5px rgba(156, 39, 176, 0.5); }
+}
+
+@keyframes adminShine {
+  0% { text-shadow: 0 0 5px rgba(33, 150, 243, 0.5); }
+  50% { text-shadow: 0 0 15px rgba(33, 150, 243, 0.8), 0 0 30px rgba(33, 150, 243, 0.4); }
+  100% { text-shadow: 0 0 5px rgba(33, 150, 243, 0.5); }
+}
+
+@keyframes moderatorWave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes vipGlow {
+  0%, 100% { color: #FF9800; }
+  50% { color: #FFC107; }
+}
+
+/* الرسائل */
+.message {
+  background-color: var(--card-color);
+  border-radius: 15px;
+  margin: 12px 0;
+  padding: 12px 15px;
+  max-width: 85%;
+  word-wrap: break-word;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  transition: all 0.3s;
+  position: relative;
+}
+
+.message:hover {
+  box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+
+.message.deleted {
+  opacity: 0.6;
+  background-color: rgba(0,0,0,0.05);
+}
+
+.message.deleted .message-content {
+  font-style: italic;
+  color: #999;
+}
+
+.message-actions {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: none;
+  background: var(--card-color);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  z-index: 5;
+}
+
+.message:hover .message-actions {
+  display: flex;
+}
+
+.message-action {
+  padding: 5px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-color);
+}
+
+.message-action:hover {
+  color: var(--primary-color);
+}
+
+.message-action.delete {
+  color: var(--danger-color);
+}
+
+.message-action.edit {
+  color: var(--warning-color);
+}
+
+.message-action.report {
+  color: var(--admin-color);
+}
+
+.admin-message {
+  background-color: rgba(33, 150, 243, 0.1);
+  border-left: 4px solid var(--admin-color);
+}
+
+.owner-message {
+  background-color: rgba(156, 39, 176, 0.1);
+  border-left: 4px solid var(--owner-color);
+}
+
+.moderator-message {
+  background-color: rgba(103, 58, 183, 0.1);
+  border-left: 4px solid var(--moderator-color);
+}
+
+.vip-message {
+  background-color: rgba(255, 152, 0, 0.1);
+  border-left: 4px solid var(--vip-color);
+}
+
+.important-message {
+  background-color: rgba(255, 193, 7, 0.1);
+  border-left: 4px solid var(--warning-color);
+}
+
+.system-message {
+  background-color: rgba(76, 175, 80, 0.1);
+  border-left: 4px solid var(--primary-color);
+  text-align: center;
+  font-size: 0.9em;
+  padding: 8px;
+}
+
+.control-message {
+  background-color: rgba(244, 67, 54, 0.1);
+  border-left: 4px solid var(--danger-color);
+  text-align: center;
+  font-weight: bold;
+}
+
+.private-message {
+  background-color: rgba(156, 39, 176, 0.1);
+  border-left: 4px solid var(--owner-color);
+}
+
+.private-message-container {
+  background-color: rgba(156, 39, 176, 0.05);
+  border: 1px solid var(--owner-color);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 5px;
+}
+
+.private-message-label {
+  font-size: 12px;
+  color: var(--owner-color);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+}
+
+.private-message-label i {
+  margin-left: 5px;
+}
+
+.youtube-message {
+  background-color: rgba(255, 0, 0, 0.05);
+  border-left: 4px solid #ff0000;
+  position: relative;
+}
+
+.video-controls {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: flex;
+  gap: 5px;
+  z-index: 10;
+}
+
+.video-control-btn {
+  background: rgba(0,0,0,0.7);
+  color: white;
+  border: none;
+  border-radius: 3px;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.message-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.sender-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-left: 10px;
+  border: 2px solid var(--border-color);
+  cursor: pointer;
+}
+
+.sender-info {
+  flex: 1;
+}
+
+.sender-name {
+  font-weight: bold;
+  font-size: 13px;
+  color: var(--text-color);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: inline-block;
+}
+
+.sender-name:hover {
+  color: var(--primary-color);
+}
+
+.message-time {
+  font-size: 11px;
+  color: #999;
+  margin-right: 5px;
+}
+
+.message-content {
+  line-height: 1.5;
+}
+
+.message-edited {
+  font-size: 11px;
+  color: #999;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+.message-attachment {
+  margin-top: 10px;
+  border-radius: 8px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.message-attachment img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.youtube-embed {
+  position: relative;
+  padding-bottom: 56.25%;
+  height: 0;
+  overflow: hidden;
+  max-width: 100%;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.youtube-embed iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* منطقة إرسال الرسائل */
+.message-input-area {
+  padding: 12px 15px;
+  display: flex;
+  gap: 10px;
+  background-color: var(--card-color);
+  border-top: 1px solid var(--border-color);
+  box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  position: relative;
+}
+
+.typing-indicator {
+  position: absolute;
+  top: -25px;
+  right: 15px;
+  font-size: 12px;
+  color: var(--text-color);
+  background: var(--card-color);
+  padding: 3px 10px;
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+  display: none;
+}
+
+.message-input-container {
+  flex: 1;
+  position: relative;
+}
+
+.message-input {
+  width: 100%;
+  padding: 12px 15px;
+  padding-right: 40px;
+  border-radius: 25px;
+  border: 1px solid var(--border-color);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.3s;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.message-input:focus {
+  border-color: var(--primary-color);
+  background-color: var(--card-color);
+}
+
+.send-btn {
+  padding: 0 18px;
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.send-btn:hover {
+  background-color: #3d8b40;
+  transform: scale(1.05);
+}
+
+.send-btn i {
+  margin-left: 5px;
+}
+
+.important-btn {
+  background-color: var(--warning-color);
+}
+
+.important-btn:hover {
+  background-color: #e0a800;
+}
+
+/* لوحة التحكم الإدارية */
+.admin-panel {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  background-color: var(--card-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 12px;
+  z-index: 50;
+  display: none;
+  width: 220px;
+  border: 1px solid var(--border-color);
+}
+
+.admin-close-btn {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.admin-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 10px;
+  margin: 6px 0;
+  background-color: var(--admin-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 14px;
+}
+
+.admin-btn:hover {
+  background-color: #0b7dda;
+  transform: translateX(-5px);
+}
+
+.admin-btn i {
+  margin-left: 8px;
+}
+
+.owner-btn {
+  background-color: var(--owner-color);
+}
+
+.owner-btn:hover {
+  background-color: #7b1fa2;
+}
+
+.moderator-btn {
+  background-color: var(--moderator-color);
+}
+
+.moderator-btn:hover {
+  background-color: #5e35b1;
+}
+
+.danger-btn {
+  background-color: var(--danger-color);
+}
+
+.danger-btn:hover {
+  background-color: #d32f2f;
+}
+
+/* نافذة خيارات المستخدم */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  z-index: 100;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: var(--card-color);
+  border-radius: 12px;
+  width: 90%;
+  max-width: 350px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  animation: modalFadeIn 0.3s;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.modal-header {
+  padding: 18px;
+  background-color: var(--primary-color);
+  border-bottom: 1px solid var(--border-color);
+  text-align: center;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.modal-close {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  background: none;
+  border: none;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.modal-body {
+  padding: 12px 0;
+}
+
+.option-item {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.option-item:hover {
+  background-color: rgba(0,0,0,0.05);
+  padding-right: 25px;
+}
+
+.option-item i {
+  margin-left: 12px;
+  width: 20px;
+  text-align: center;
+  color: #555;
+  font-size: 16px;
+}
+
+.option-item span {
+  flex: 1;
+  font-size: 14px;
+}
+
+.danger-option i {
+  color: var(--danger-color);
+}
+
+.danger-option:hover {
+  background-color: rgba(244, 67, 54, 0.1);
+}
+
+.admin-option i {
+  color: var(--admin-color);
+}
+
+.admin-option:hover {
+  background-color: rgba(33, 150, 243, 0.1);
+}
+
+.owner-option i {
+  color: var(--owner-color);
+}
+
+.owner-option:hover {
+  background-color: rgba(156, 39, 176, 0.1);
+}
+
+.moderator-option i {
+  color: var(--moderator-color);
+}
+
+.moderator-option:hover {
+  background-color: rgba(103, 58, 183, 0.1);
+}
+
+.vip-option i {
+  color: var(--vip-color);
+}
+
+.vip-option:hover {
+  background-color: rgba(255, 152, 0, 0.1);
+}
+
+.close-option {
+  border-top: 1px solid var(--border-color);
+  margin-top: 8px;
+}
+
+.user-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px 0;
+  text-align: center;
+}
+
+.user-profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 10px;
+  border: 3px solid var(--primary-color);
+}
+
+.user-profile-name {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.user-profile-role {
+  font-size: 14px;
+  color: var(--text-color);
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 15px;
+  background-color: rgba(0,0,0,0.1);
+}
+
+.user-profile-status {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.user-profile-bio {
+  font-size: 14px;
+  padding: 0 15px;
+  margin-bottom: 15px;
+}
+
+/* زر التمرير للأسفل */
+.scroll-to-bottom {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  background-color: var(--primary-color);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  z-index: 10;
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.scroll-to-bottom.visible {
+  opacity: 1;
+}
+
+/* رسالة عدم التصريح */
+.permission-denied {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.7);
+  z-index: 1000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 24px;
+  text-align: center;
+  padding: 20px;
+}
+
+/* نافذة إدارة الصلاحيات */
+.permission-options {
+  padding: 15px;
+}
+
+.permission-options label {
+  display: block;
+  margin-bottom: 10px;
+  padding: 8px;
+  border-radius: 5px;
+  background-color: rgba(0,0,0,0.05);
+  cursor: pointer;
+}
+
+.permission-options input[type="checkbox"] {
+  margin-left: 8px;
+}
+
+/* نافذة تحرير الرسالة */
+.edit-message-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--card-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 15px;
+  z-index: 100;
+  width: 90%;
+  max-width: 500px;
+  display: none;
+}
+
+.edit-message-text {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 10px;
+  min-height: 100px;
+  resize: vertical;
+}
+
+.edit-message-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.edit-message-buttons button {
+  padding: 8px 15px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+}
+
+.edit-message-cancel {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.edit-message-save {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+/* التكيف مع الشاشات الصغيرة */
+@media (max-width: 768px) {
+  .users-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 85%;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.3s;
+  }
+  
+  .users-sidebar.active {
+    transform: translateX(0);
+  }
+  
+  .message {
+    max-width: 95%;
+  }
+  
+  .control-icon span {
+    display: none;
+  }
+  
+  .room-title {
+    font-size: 16px;
+  }
+  
+  .message-input-area {
+    padding: 10px;
+  }
+  
+  .message-input {
+    padding: 10px 12px;
+  }
+  
+  .admin-panel {
+    width: 90%;
+    right: 5%;
+    bottom: 70px;
+  }
+  
+  .send-btn span {
+    display: none;
+  }
+  
+  .send-btn i {
+    margin-left: 0;
+  }
+  
+  .room-permissions {
+    display: none;
+  }
+}
+
+/* أنيميشن تحميل الرسائل */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.loading-dots {
+  display: inline-flex;
+  align-items: center;
+}
+
+.loading-dots span {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+  background-color: var(--text-color);
+  border-radius: 50%;
+  display: inline-block;
+  animation: pulse 1.4s infinite ease-in-out;
+}
+
+.loading-dots span:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* إعلامات */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: var(--card-color);
+  color: var(--text-color);
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  transform: translateX(150%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.notification.show {
+  transform: translateX(0);
+}
+
+.notification i {
+  margin-left: 10px;
+  font-size: 20px;
+}
+
+.notification.success i {
+  color: var(--success-color);
+}
+
+.notification.error i {
+  color: var(--danger-color);
+}
+
+.notification.warning i {
+  color: var(--warning-color);
+}
+
+.notification.info i {
+  color: var(--admin-color);
+}
+
+/* أنيميشن الألوان */
+.color-rainbow {
+  animation: rainbow 8s infinite;
+}
+
+.color-gold {
+  color: #FFD700;
+  text-shadow: 0 0 5px rgba(255, 215, 0, 0.7);
+}
+
+.color-silver {
+  color: #C0C0C0;
+  text-shadow: 0 0 5px rgba(192, 192, 192, 0.7);
+}
+
+.color-neon {
+  color: #0FF;
+  text-shadow: 0 0 5px #0FF, 0 0 10px #0FF;
+  animation: neonPulse 1.5s infinite alternate;
+}
+
+.color-fire {
+  color: #FF4500;
+  text-shadow: 0 0 5px #FF8C00, 0 0 10px #FF4500;
+  animation: firePulse 2s infinite alternate;
+}
+
+.color-ocean {
+  color: #1E90FF;
+  text-shadow: 0 0 5px #00BFFF, 0 0 10px #1E90FF;
+  animation: oceanWave 3s infinite;
+}
+
+.color-emerald {
+  color: #50C878;
+  text-shadow: 0 0 5px #50C878, 0 0 10px #50C878;
+  animation: emeraldGlow 2s infinite alternate;
+}
+
+.color-purple {
+  color: #9370DB;
+  text-shadow: 0 0 5px #9370DB, 0 0 10px #9370DB;
+  animation: purplePulse 2s infinite alternate;
+}
+
+.color-pink {
+  color: #FF69B4;
+  text-shadow: 0 0 5px #FF69B4, 0 0 10px #FF69B4;
+  animation: pinkPulse 1.5s infinite alternate;
+}
+
+.color-sunset {
+  background: linear-gradient(45deg, #FF4500, #FF8C00, #FFD700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: sunsetGradient 8s infinite alternate;
+}
+
+.color-galaxy {
+  background: linear-gradient(45deg, #4B0082, #9400D3, #00008B);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: galaxyGradient 10s infinite alternate;
+}
+
+.color-lava {
+  background: linear-gradient(45deg, #FF0000, #FF4500, #FF8C00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lavaGradient 5s infinite alternate;
+}
+
+.color-forest {
+  background: linear-gradient(45deg, #228B22, #32CD32, #006400);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: forestGradient 6s infinite alternate;
+}
+
+.color-sky {
+  background: linear-gradient(45deg, #87CEEB, #1E90FF, #00BFFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: skyGradient 7s infinite alternate;
+}
+
+.color-candy {
+  background: linear-gradient(45deg, #FF69B4, #FF1493, #FF00FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: candyGradient 4s infinite alternate;
+}
+
+.color-golden {
+  background: linear-gradient(45deg, #FFD700, #FFEC8B, #DAA520);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldenGradient 5s infinite alternate;
+}
+
+.color-silver {
+  background: linear-gradient(45deg, #C0C0C0, #E0E0E0, #A9A9A9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: silverGradient 6s infinite alternate;
+}
+
+.color-diamond {
+  background: linear-gradient(45deg, #B9F2FF, #E6F7FF, #B9F2FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: diamondShine 3s infinite alternate;
+}
+
+.color-mystic {
+  background: linear-gradient(45deg, #9400D3, #4B0082, #0000FF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: mysticGradient 9s infinite alternate;
+}
+
+/* أنيميشن الإطارات */
+.frame-gold {
+  border: 5px solid #FFD700;
+  box-shadow: 0 0 10px #FFD700;
+  animation: goldGlow 2s infinite alternate;
+}
+
+.frame-silver {
+  border: 5px solid #C0C0C0;
+  box-shadow: 0 0 10px #C0C0C0;
+  animation: silverGlow 2s infinite alternate;
+}
+
+.frame-diamond {
+  border: 5px solid #B9F2FF;
+  box-shadow: 0 0 10px #B9F2FF;
+  animation: diamondGlow 3s infinite alternate;
+}
+
+.frame-royal {
+  border: 5px solid #9370DB;
+  box-shadow: 极速赛车开奖直播记录
+  animation: royalPulse 2s infinite alternate;
+}
+
+.frame-fire {
+  border: 5px solid #FF4500;
+  box-shadow: 0 0 10px #FF4500;
+  animation: fireGlow 2s infinite alternate;
+}
+
+.frame-ocean {
+  border: 5px solid #1E90FF;
+  box-shadow: 0 0 10px #1E90FF;
+  animation: oceanPulse 3s infinite;
+}
+
+.frame-emerald {
+  border: 5px solid #50C878;
+  box-shadow: 0 0 10px #50C878;
+  animation: emeraldShine 2s infinite alternate;
+}
+
+.frame-neon {
+  border: 5px solid #0FF;
+  box-shadow: 0 0 10px #0FF;
+  animation: neonFrame 1.5s infinite alternate;
+}
+
+@keyframes goldGlow {
+  from {
+    box-shadow: 0 0 5px #FFD700;
+  }
+  to {
+    box-shadow: 0 0 20px #FFD700, 0 0 30px #FFD700;
+  }
+}
+
+@keyframes silverGlow {
+  from {
+    box-shadow: 0 极速赛车开奖直播记录
+  }
+  to {
+    box-shadow: 0 0 20px #C0C0C0, 0 0 30px #C0C0C0;
+  }
+}
+
+@keyframes diamondGlow {
+  from {
+    box-shadow: 0 0 5px #B9F2FF;
+  }
+  to {
+    box-shadow: 0 0 20px #B9F2FF, 极速赛车开奖直播记录
+  }
+}
+
+@keyframes royalPulse {
+  from {
+    box-shadow: 0 0 5px #9370DB;
+  }
+  to {
+    box-shadow: 0 0 20px #937极速赛车开奖直播记录
+  }
+}
+
+@keyframes fireGlow {
+  from {
+    box-shadow: 0 0 5px #FF4500;
+  }
+  to {
+    box-shadow: 0 0 20px #FF4500, 0 0 30px #FF8C00;
+  }
+}
+
+@keyframes oceanPulse {
+  0%, 100% {
+    box-shadow: 0 0 5px #1E90FF;
+  }
+  50% {
+    box-shadow: 0 0 20px #1E90FF, 0 0 30px #00BFFF;
+  }
+}
+
+@keyframes emeraldShine {
+  from {
+    box-shadow: 0 0 5px #50C878;
+  }
+  to {
+    box-shadow: 0 0 20px #50C878, 0 0 30px #50C878;
+  }
+}
+
+@keyframes neonFrame {
+  from {
+    box-shadow: 0 0 5px #0FF;
+  }
+  to {
+    box-shadow: 0 0 20px #0FF, 0 0 30px #极速赛车开奖直播记录
+  }
+}
+
+/* نافذة منبثقة */
+.popup-window {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--card-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 15px;
+ 极速赛车开奖直播记录
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.popup-header {
+  padding: 12px;
+  background-color: var(--primary-color);
+  color: white;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 10px 10px 0 0;
+  margin: -15px -15px 15px -15px;
+}
+
+.popup-close {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.popup-content {
+  padding: 10px;
+}
+
+/* صلاحيات الغرفة */
+.permission-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.permission-name {
+  font-weight: bold;
+}
+
+.permission-value {
+  color: var(--primary-color);
+}
+
+/* أنماط الأيقونات المتحركة */
+.user-icon {
+  margin-left: 5px;
+  font-size: 16px;
+  display: inline-block;
+}
+
+.icon-animation {
+  animation: bounce 1.5s infinite;
+}
+
+.icon-animation-2 {
+  animation: spin 2s infinite linear;
+}
+
+.icon-animation-3 {
+  animation: pulse 1s infinite;
+}
+
+.icon-animation-极速赛车开奖直播记录
+  animation: shake 0.5s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shake {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-5极速赛车开奖直播记录
+  }
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+/* صفحة الرسائل الخاصة */
+.private-messages-container {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+ 极速赛车开奖直播记录
+  height: 100%;
+  background-color: var(--bg-color);
+  z-index: 1000;
+  flex-direction: column;
+}
+
+.private-messages-header {
+  padding: 15px;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.private-messages-title {
+ 极速赛车开奖直播记录
+  font-weight: bold;
+}
+
+.private-messages-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.private-messages-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.private-conversations-list {
+  width: 250极速赛车开奖直播记录
+  background-color: var(--card-color);
+  border-right: 1px solid var(--border-color);
+  overflow-y: auto;
+}
+
+.private-conversation-item {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.private-conversation-item:hover {
+  background-color: rgba(0,0,0,0.05);
+}
+
+.private-conversation-item.active {
+  background-color: rgba(76, 175, 80, 0.1);
+  border-right: 3px solid var(--primary-color);
+}
+
+.private-messages-chat {
+  flex: 1;
+  display:极速赛车开奖直播记录
+  flex-direction: column;
+}
+
+.private-messages-chat-header {
+  padding: 12px;
+  background-color: var(--card极速赛车开奖直播记录
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+}
+
+.private-messages-chat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-left: 10px;
+}
+
+.private-messages-chat-name {
+  font-weight: bold;
+}
+
+.private-messages-chat-status {
+  font-size: 12px;
+  color: #666;
+}
+
+.private-messages-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: var(--bg-color);
+}
+
+.private-messages-input-area {
+  padding: 12px;
+  background-color: var(--card-color);
+  border-top: 1px solid var(--border-color);
+}
+
+.private-messages-input {
+  width: 100%;
+  padding: 10px 15px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.no-conversation-selected {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-color);
+  font-size: 16px;
+}
+
+/* صفحة البروفايل */
+.profile-container {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-color);
+  z-index: 1000;
+  flex-direction: column;
+}
+
+.profile-header {
+  padding: 15px;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items:极速赛车开奖直播记录
+}
+
+.profile-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.profile-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.profile-content {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 15px;
+  border: 4px solid var(--primary-color);
+}
+
+.profile-name {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.profile-role {
+  font-size: 16px;
+  color: var(--text-color);
+  margin-bottom: 10px;
+  padding: 极速赛车开奖直播记录
+  border-radius: 20px;
+  background-color: rgba(0,0,0,0.极速赛车开奖直播记录
+}
+
+.profile-status {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 15px;
+}
+
+.profile-bio {
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.profile-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.stat-label {
+  font-size: 14极速赛车开奖直播记录
+  color: #666;
+}
+
+.profile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-btn {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--primary-color);
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.profile-btn i {
+  font-size: 18px;
+}
+
+.profile-btn.friend {
+  background-color: var(--success-color);
+}
+
+.profile-btn.message {
+  background-color: var(--admin-color);
+}
+
+.profile-btn.block {
+  background-color: var(--danger-color);
+}
+
+/* طلبات الصداقة */
+.friend-requests-container {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-color);
+  z-index: 1000;
+  flex-direction: column;
+}
+
+.friend-requests-header {
+  padding: 15px;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.friend-requests-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.friend-requests-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20极速赛车开奖直播记录
+  cursor: pointer;
+}
+
+.friend-requests-content {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.friend-request-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 10px;
+  background-color: var(--card-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.friend-request-avatar {
+  width: 50px;
+ 极速赛车开奖直播记录
+  border-radius: 50%;
+  margin-left: 10px;
+  object-fit: cover;
+}
+
+.friend-request-info {
+  flex: 1;
+}
+
+.friend-request-name {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.friend-request-time {
+  font-size: 12px;
+  color: #666;
+}
+
+.friend-request-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.friend-request-btn {
+  padding: 8px 12px;
+  border-radius: 5px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.friend-request-btn.accept {
+  background-color: var(--success-color);
+  color: white;
+}
+
+.friend-极速赛车开奖直播记录
+  background-color: var(--danger-color);
+  color: white;
+}
+
+/* السمايلات المتحركة */
+.smileys-container {
+  position: fixed;
+  bottom: 120px;
+  right: 20px;
+  background-color: var(--card-color);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 10px;
+  z-index: 50;
+  display: none;
+  width: 300px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+}
+
+.smiley-item {
+  display: inline-block;
+  font-size: 24px;
+  margin: 5px;
+  cursor: pointer;
+  transition: transform 0.2极速赛车开奖直播记录
+}
+
+.smiley-item:hover {
+  transform: scale(1.2);
+}
+
+/* قائمة الأصدقاء */
+.friends-list-container {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg极速赛车开奖直播记录
+  z-index: 1000;
+  flex-direction: column;
+}
+
+.friends-list-header {
+  padding: 15px;
+  background-color: var(--primary-color);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.friends-list-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.friends-list-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.friends-list-content {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.friend-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 10px;
+  background-color: var(--card-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.friend-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  margin-left: 10px;
+  object-fit: cover;
+}
+
+.friend-info {
+  flex: 1;
+}
+
+.friend-name {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.friend-status {
+  font-size: 12px;
+  color: #666;
+  display:极速赛车开奖直播记录
+  align-items: center;
+}
+
+.friend-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 5px;
+}
+
+.friend-status-dot.online {
+  background-color: var(--success-color);
+}
+
+.friend-status-dot.away {
+  background-color: var(--warning-color);
+}
+
+.friend-status-dot.busy {
+  background-color: var(--danger-color);
+}
+
+.friend-status-dot.offline {
+  background-color: #ccc;
+}
+
+.friend-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.friend-action-btn {
+  padding: 8px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
